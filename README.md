@@ -1,7 +1,7 @@
 # AURA Stock — Hệ thống phân tích và sàng lọc cổ phiếu Việt Nam
 
 > **Đồ án FinTech / nguyên mẫu nghiên cứu học thuật** · SSI FastConnect V3 · Python · Streamlit · Cloudflare R2
-> **Trạng thái:** đang hoàn thiện kiểm thử. Tín hiệu kỹ thuật đã được kiểm chứng bằng backtest ở hai cấp độ — event study (mục 8.4) và danh mục (mục 8.5), kết quả chi tiết kèm giới hạn phương pháp trình bày đầy đủ ở mục 8. Đây là công cụ hỗ trợ nghiên cứu, sàng lọc và giải thích dữ liệu — không phải hệ thống khuyến nghị đầu tư hay đặt lệnh giao dịch.
+> **Trạng thái:** đã hoàn thành, nộp đồ án cuối kỳ ngày 01/12/2026. Tín hiệu kỹ thuật đã được kiểm chứng bằng backtest ở hai cấp độ — event study (mục 8.4) và danh mục (mục 8.5), kết quả chi tiết kèm giới hạn phương pháp trình bày đầy đủ ở mục 8. Đây là công cụ hỗ trợ nghiên cứu, sàng lọc và giải thích dữ liệu — không phải hệ thống khuyến nghị đầu tư hay đặt lệnh giao dịch.
 
 **Website:** https://aura-stock-filter.streamlit.app/
 **Mã nguồn:** https://github.com/binhnhh06/aurastock
@@ -106,6 +106,7 @@ Yêu cầu: Python 3.12, Git và môi trường được cấp quyền truy cậ
 ```powershell
 git clone https://github.com/binhnhh06/aurastock.git
 cd aurastock
+# (Nếu nhận mã nguồn dạng file zip: giải nén rồi cd aurastock-main thay cho 2 lệnh trên)
 
 # Khi chưa tạo .venv:
 py -3.12 -m venv .venv
@@ -125,7 +126,7 @@ Mã nguồn công khai chưa chứa kho cache giá EOD, BCTC private, secrets v�
 - **BCTC:** chỉ đẩy dữ liệu có quyền lưu trữ và hiển thị, giữ metadata nguồn và trạng thái kiểm chứng.
 - **Website:** Streamlit Community Cloud từ repo `binhnhh06/aurastock`, nhánh `main`, entrypoint `app.py`.
 - **Secrets:** đặt trong **Streamlit Cloud → App settings → Secrets**, không thêm vào GitHub. Đồng nhất endpoint, bucket, prefix, quyền R2 với bộ upload local. Khóa trong Streamlit Cloud Secrets là **khóa chỉ-đọc** (chỉ để app hiển thị); các script upload ở trên chạy trên máy cá nhân cần một khóa R2 **Read & Write** riêng, không dùng chung với khóa chỉ-đọc.
-- **Lịch tự động EOD:** đã cài qua Windows Task Scheduler — `scripts/windows/install_eod_refresh.ps1`, chạy đủ cả 3 pipeline ở trên (4 chỉ số + toàn bộ mã + khối ngoại), vào 21:00 các ngày thứ 2–6, log tại `logs/eod_full_refresh.log`. **Cài đặt và chạy thử lần đầu ngày 24/11/2026; mới xác nhận chạy đúng 1 lần, chưa có chuỗi log nhiều ngày liên tục để coi là đã kiểm thử ổn định** — phụ thuộc máy cá nhân phải đang bật đúng giờ đã đặt lịch; chưa có cơ chế cảnh báo khi lịch không chạy được (ví dụ máy tắt/ngủ).
+- **Lịch tự động EOD:** đã cài qua Windows Task Scheduler trên máy cá nhân (script cài lịch không đưa vào gói phát hành), chạy đủ cả 3 pipeline ở trên (4 chỉ số + toàn bộ mã + khối ngoại), vào 21:00 các ngày thứ 2–6, log tại `logs/eod_full_refresh.log`. **Cài đặt và chạy thử lần đầu ngày 24/11/2026; mới xác nhận chạy đúng 1 lần, chưa có chuỗi log nhiều ngày liên tục để coi là đã kiểm thử ổn định** — phụ thuộc máy cá nhân phải đang bật đúng giờ đã đặt lịch; chưa có cơ chế cảnh báo khi lịch không chạy được (ví dụ máy tắt/ngủ).
 
 ## 8. Kiểm thử và backtest
 
@@ -215,7 +216,7 @@ app.py                      # Trang phân tích chính
 pages/                      # Các trang phụ: sàng lọc, danh mục (tùy bản triển khai)
 core/                       # SSI adapters, BCTC, chỉ báo, bộ lọc, hiển thị
 scripts/                    # Đồng bộ dữ liệu, worker realtime, backtest, kiểm kê
-scripts/windows/            # PowerShell: cài worker realtime (install_live_worker.ps1) + lịch EOD tự động (install_eod_refresh.ps1), runbook nộp bài
+scripts/windows/            # PowerShell: cài worker realtime (install_live_worker.ps1), runbook nộp bài (aura_runbook.ps1)
 scripts/legacy/             # Script một lần thời phát triển (không dùng trong sản phẩm)
 docs/evidence/              # Bằng chứng kiểm chứng: backtest, tóm tắt dữ liệu WebSocket
 requirements.txt            # Phụ thuộc Python
@@ -224,4 +225,4 @@ docs/DATA_DICTIONARY.md     # Nhóm API SSI, trường dữ liệu, kiểm tra c
 tests/                      # Kiểm thử tự động (pytest)
 ```
 
-**Nguyên tắc phát hành:** Chỉ ghi “hoàn thiện” khi giao diện, tính toàn vẹn dữ liệu, quy trình đồng bộ, kiểm thử hồi quy và backtest đều có log chứng minh. README này là **bản soạn cho lần phát hành**; các trạng thái phải được cập nhật theo log mới nhất trước khi nộp đồ án.
+**Nguyên tắc phát hành:** Chỉ ghi “hoàn thiện” khi giao diện, tính toàn vẹn dữ liệu, quy trình đồng bộ, kiểm thử hồi quy và backtest đều có log chứng minh. README này là **bản phát hành nộp đồ án cuối kỳ (01/12/2026)**; các trạng thái đã được cập nhật theo log mới nhất.
