@@ -232,13 +232,18 @@ def market_data(root: Path, *, snapshot=None, clock=None):
             snapshot = {}
     if not isinstance(snapshot, dict):
         snapshot = {}
-    # Bản online: không có worker cùng máy → lấy chỉ số từ kết nối SSI WebSocket của chính app.
-    if not snapshot.get('indices'):
-        try:
-            from core.aura_ssi_realtime_v97 import live_index_snapshot
-            snapshot = live_index_snapshot() or snapshot
-        except (ImportError, OSError, ValueError, RuntimeError, AttributeError):
-            pass
+    # Bản online: không có worker cùng máy → luôn thử lấy chỉ số từ kết nối SSI
+    # WebSocket của chính app, và ƯU TIÊN nguồn này nếu đang có dữ liệu. Bản
+    # snapshot local/R2 có thể là ảnh chụp cũ (đồng bộ từ phiên trước), trong khi
+    # kết nối riêng của tiến trình app mới là nguồn còn thực sự "sống" trên bản
+    # online. Chỉ dùng lại snapshot cũ khi kết nối riêng chưa có dữ liệu.
+    try:
+        from core.aura_ssi_realtime_v97 import live_index_snapshot
+        own_feed = live_index_snapshot()
+    except (ImportError, OSError, ValueError, RuntimeError, AttributeError):
+        own_feed = None
+    if own_feed and own_feed.get('indices'):
+        snapshot = own_feed
     result = {}
     for symbol, *_ in INDICES:
         eod = _eod(root, symbol)
