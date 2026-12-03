@@ -164,8 +164,11 @@ CSS += """
 """
 
 
+@st.fragment(run_every="30s")
 def _badge_suc_khoe_du_lieu():
-    """Nhãn trạng thái hệ thống ở sidebar: chỉ đọc, không gọi API, không bao giờ làm vỡ trang."""
+    """Nhãn trạng thái hệ thống ở sidebar: chỉ đọc, không gọi API, không bao giờ làm vỡ trang.
+    Tự làm mới mỗi 30 giây (st.fragment) để giờ VN và trạng thái WebSocket cập nhật
+    liên tục, không bắt người dùng phải F5 lại trang."""
     try:
         from datetime import datetime, time as _time
         from zoneinfo import ZoneInfo
