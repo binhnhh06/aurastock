@@ -607,6 +607,17 @@ with tab_screen:
             shown[OUT_VALUE] = shown[OUT_VALUE].map(
                 lambda x: "Chưa có" if pd.isna(x) else f"{float(x):,.2f}"
             )
+        # AURA_SCREEN_BULK_WATCH: subscribe realtime cho top ma dang hien thi trong
+        # bo loc (ke ca ma ngoai WATCHLIST_CO_DINH), de khi nguoi dung bam vao xem chi
+        # tiet 1 ma tu ket qua loc, ma do da duoc worker theo doi tu truoc.
+        try:
+            from core.aura_ssi_realtime_v97 import get_feed, MAX_SUBSCRIPTIONS
+            _feed_screen = get_feed()
+            if _feed_screen is not None:
+                for _m_screen in good["Mã"].astype(str).head(MAX_SUBSCRIPTIONS).tolist():
+                    _feed_screen.watch(_m_screen)
+        except (ImportError, OSError, ValueError, RuntimeError, AttributeError):
+            pass
         display_table(shown, 470)
         st.download_button(
             "Tải kết quả lọc (CSV)",
