@@ -688,6 +688,17 @@ with tabs[5]:
                     ds, so_ngay, so_nam, vni, cfg,
                     tien_do=lambda i, n, m: bar.progress(i / n, text=f"Đang quét {m} ({i + 1}/{n})" if m else "Xong"))
                 bar.empty()
+                # AURA_SCAN_BULK_WATCH: subscribe realtime cho các mã vừa quét ra (kể cả
+                # mã ngoài WATCHLIST_CO_DINH), để khi người dùng bấm vào xem chi tiết 1 mã
+                # trong kết quả, mã đó đã được worker theo dõi thay vì chờ phải mở trang mới sub.
+                try:
+                    from core.aura_ssi_realtime_v97 import get_feed
+                    _feed_scan = get_feed()
+                    if _feed_scan is not None:
+                        for _m_scan in ds:
+                            _feed_scan.watch(_m_scan)
+                except (ImportError, OSError, ValueError, RuntimeError, AttributeError):
+                    pass
     if st.session_state.get("quet") is not None:
         df = st.session_state["quet"]
         st.dataframe(df, hide_index=True, use_container_width=True,
