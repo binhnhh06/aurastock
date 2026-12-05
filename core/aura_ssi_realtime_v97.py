@@ -219,6 +219,16 @@ class LiveFeed:
                                 ws.subscribe_index_summary(list(INDEX_CODES))
                         except (TypeError, ValueError, AttributeError):
                             pass  # SDK cũ: dải chỉ số dùng EOD
+                        # AURA_UPCOM_ALT_CODE: UPCOM-Index co the duoc SSI phat bai
+                        # duoi ma khac (HNXUPCOMINDEX / UPCOM) thay vi "UPCOMINDEX";
+                        # norm_index() da chuan hoa 2 ma nay khi nhan ve. Thu sub them,
+                        # tach try/except rieng de khong anh huong 3 chi so dang chay OK.
+                        try:
+                            ws.subscribe_index_trade(["HNXUPCOMINDEX", "UPCOM"])
+                            if hasattr(ws, "subscribe_index_summary"):
+                                ws.subscribe_index_summary(["HNXUPCOMINDEX", "UPCOM"])
+                        except (TypeError, ValueError, AttributeError):
+                            pass
                         with self._guard:
                             self._connected = True
                             self._error_type = None

@@ -360,6 +360,16 @@ def main():
                         print('INDEX_SUMMARY:', ', '.join(INDEX_CODES))
                     except (TypeError, ValueError, AttributeError) as exc:
                         print('INDEX_SUMMARY: not available:', type(exc).__name__)
+                # AURA_UPCOM_ALT_CODE: UPCOM-Index co the duoc SSI phat bai duoi
+                # ma khac (HNXUPCOMINDEX / UPCOM) thay vi "UPCOMINDEX"; norm_index()
+                # da chuan hoa 2 ma nay khi nhan ve. Thu sub them, tach rieng de
+                # khong anh huong 3 chi so dang chay OK.
+                try:
+                    ws.subscribe_index_trade(['HNXUPCOMINDEX', 'UPCOM'])
+                    if hasattr(ws, 'subscribe_index_summary'):
+                        ws.subscribe_index_summary(['HNXUPCOMINDEX', 'UPCOM'])
+                except (TypeError, ValueError, AttributeError):
+                    pass
                 subscribed = set()
                 with lock:
                     state['connection'] = 'CONNECTED'
