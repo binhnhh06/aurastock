@@ -49,8 +49,18 @@ def persist(symbol, data, target, cutoff):
     result = result.sort_values('date').drop_duplicates('date', keep='last')
     if result.empty or (result[['open','high','low','close']] <= 0).any().any() or (result['volume'] < 0).any():
         raise ValueError(f'{symbol}: OHLCV invalid')
-    if ((result['high'] < result[['open','low','close']].max(axis=1)) | (result['low'] > result[['open','high','close']].min(axis=1))).any():
-        raise ValueError(f'{symbol}: invalid OHLC range')
+    # SSI occasionally returns a handful of historical bars with a tiny
+    # open/high/low/close inconsistency (seen on HNXINDEX 2024-05-16: low
+    # 0.08 above open/high/close). Rejecting the WHOLE batch over a few old
+    # bad rows blocked today's valid bar from ever being saved. Drop only
+    # the offending rows; still hard-fail if a large share is bad, since
+    # that signals real feed corruption rather than a one-off glitch.
+    range_bad = ((result['high'] < result[['open','low','close']].max(axis=1)) |
+                 (result['low'] > result[['open','high','close']].min(axis=1)))
+    if range_bad.any():
+        if range_bad.mean() > 0.05:
+            raise ValueError(f'{symbol}: invalid OHLC range')
+        result = result.loc[~range_bad]
     if not result['symbol'].astype(str).str.upper().eq(symbol).all():
         raise ValueError(f'{symbol}: mixed symbols')
     target.parent.mkdir(parents=True, exist_ok=True)
