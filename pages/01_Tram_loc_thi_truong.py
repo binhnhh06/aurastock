@@ -465,29 +465,6 @@ with tab_screen:
         st.info("Không cần tải lại 1.518 mã khi mở trang. Sau khi Market Sync cập nhật EOD, "
                 "bấm **Quét / làm mới** một lần để tính lại điểm.")
 
-    # AURA_R2_SYNC_DEBUG: nut kiem tra thu cong trang thai dong bo R2, de doi chieu
-    # ngay du lieu tren server deploy voi manifest R2 ma khong can device_bash.
-    with st.expander("Kiểm tra đồng bộ R2 (debug)", expanded=False):
-        state_path = ROOT / "data" / "ssi_cache" / "aura_r2_installed.json"
-        if state_path.is_file():
-            try:
-                import json as _json
-                st.caption("File trạng thái cục bộ (aura_r2_installed.json):")
-                st.json(_json.loads(state_path.read_text(encoding="utf-8")))
-            except (OSError, ValueError) as exc:
-                st.caption(f"Không đọc được file trạng thái: {type(exc).__name__}")
-        else:
-            st.caption("Chưa có file trạng thái cục bộ (aura_r2_installed.json) — chưa restore lần nào.")
-        if st.button("Buộc kiểm tra lại với R2 ngay bây giờ", key="aura_r2_force_check"):
-            try:
-                from core.aura_r2_market import restore_if_configured
-                with st.spinner("Đang gọi R2..."):
-                    result = restore_if_configured(ROOT, force=True)
-                st.caption("Kết quả restore_if_configured(force=True):")
-                st.json(result)
-            except Exception as exc:  # pylint: disable=broad-except
-                st.error(f"Lỗi khi gọi R2: {type(exc).__name__}: {exc}")
-
     if "batday_scan_result" not in st.session_state:
         st.info("Bấm **Quét / làm mới xếp hạng** để xem các mã có dữ liệu đủ điều kiện.")
     else:
